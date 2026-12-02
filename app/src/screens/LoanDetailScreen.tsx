@@ -6,7 +6,7 @@ import type { RootStackParamList } from '../types/nav';
 import { localDay, dueLabel } from '../domain/dates';
 import { reconcileReminders } from '../services/native';
 import { useApp } from '../ui/AppContext';
-import { Button, Card, Header, Screen, StatusPill } from '../ui/components';
+import { Button, Card, Header, PhotoThumbnail, Screen, StatusPill } from '../ui/components';
 import { colors, common } from '../ui/theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'LoanDetail'>;
@@ -33,7 +33,11 @@ export function LoanDetailScreen({ route, navigation }: Props) {
   const borrower = people.get(currentLoan.borrowerId)?.name ?? 'Archived person';
   const isMineToLend = currentLoan.ownerId === state.profileId;
   const active = !currentLoan.returnedOn;
-  const overdue = active && !!currentLoan.dueOn && currentLoan.dueOn < localDay();
+  const dueStatus = active ? dueLabel(currentLoan.dueOn) : undefined;
+  const overdue = dueStatus === 'Overdue';
+  const dueText = dueStatus === 'Due today' || dueStatus === 'Due tomorrow'
+    ? `${dueStatus} · ${currentLoan.dueOn}`
+    : currentLoan.dueOn ? `Due date ${currentLoan.dueOn}` : 'No due date';
 
   function confirm(title: string, message: string, actionTitle: string, action: () => void, destructive = false) {
     Alert.alert(title, message, [{ text: 'Cancel', style: 'cancel' }, { text: actionTitle, style: destructive ? 'destructive' : 'default', onPress: action }]);
@@ -122,28 +126,50 @@ export function LoanDetailScreen({ route, navigation }: Props) {
 
   return (
     <Screen>
-      <Header title={tool?.name ?? 'Loan'} subtitle={active ? 'Outstanding on this phone' : 'Completed local history'} onBack={() => navigation.goBack()} />
+      <Header title={tool?.name ?? 'Loan'} subtitle={active ? 'Outstanding on this phone' : 'Loan history'} onBack={() => navigation.goBack()} />
 
       <Card style={styles.summaryCard}>
-        <View style={styles.summaryTop}><StatusPill label={active ? overdue ? 'Overdue' : 'Outstanding' : 'Returned'} tone={active ? overdue ? 'danger' : 'warning' : 'muted'} /><Text style={styles.role}>{isMineToLend ? 'You lent this' : 'You borrowed this'}</Text></View>
-        <Text style={styles.summaryTitle}>{isMineToLend ? `With ${borrower}` : `From ${owner}`}</Text>
-        <Text style={styles.detailLine}>Owner: {owner}</Text>
+        <View style={styles.summaryTop}>
+          <Text style={styles.role}>{isMineToLend ? 'You lent this' : 'You borrowed this'}</Text>
+          {active ? <StatusPill label={overdue ? 'Overdue' : 'Outstanding'} tone={overdue ? 'danger' : 'warning'} /> : null}
+        </View>
+        <Text accessibilityRole="header" style={styles.summaryTitle}>
+          {currentLoan.returnedOn ? `Returned ${currentLoan.returnedOn}` : isMineToLend ? `With ${borrower}` : `From ${owner}`}
+        </Text>
+        <Text style={styles.detailLine}>Lender: {owner}</Text>
         <Text style={styles.detailLine}>Borrower: {borrower}</Text>
-        <Text style={styles.detailLine}>Started: {currentLoan.startedOn}</Text>
-        <Text style={styles.detailLine}>Due: {currentLoan.dueOn ? `${dueLabel(currentLoan.dueOn)} (${currentLoan.dueOn})` : 'No due date'}</Text>
-        {currentLoan.returnedOn ? <Text style={styles.detailLine}>Returned: {currentLoan.returnedOn}</Text> : null}
-        <Text style={styles.detailLine}>9 a.m. reminder preference: {currentLoan.reminder ? 'Requested' : 'Off'}</Text>
+        <Text style={styles.detailLine}>Started {currentLoan.startedOn}</Text>
+        <Text style={styles.detailLine}>{dueText}</Text>
+        {active ? <Text style={styles.detailLine}>9 a.m. reminder preference: {currentLoan.reminder ? 'Requested' : 'Off'}</Text> : null}
       </Card>
 
+      {active ? (
+        <Card style={styles.summaryCard}>
+          {tool && (tool.photoUri || tool.notes) ? (
+            <>
+              <Text accessibilityRole="header" style={common.sectionTitle}>Return details</Text>
+              <View style={styles.returnDetails}>
+                {tool.photoUri ? (
+                  <View accessible accessibilityRole="image" accessibilityLabel={`Photo of ${tool.name}`}>
+                    <PhotoThumbnail uri={tool.photoUri} size={76} />
+                  </View>
+                ) : null}
+                {tool.notes ? <Text style={styles.notes}>{tool.notes}</Text> : null}
+              </View>
+            </>
+          ) : null}
+          <Button label="Mark returned" onPress={markReturned} variant="primary" busy={busy} />
+        </Card>
+      ) : null}
+
       <View style={styles.actions}>
-        {active ? <Button label="Edit loan" onPress={() => navigation.navigate('EditLoan', { loanId: currentLoan.id })} variant="secondary" disabled={busy} /> : null}
-        {active ? <Button label="Mark returned" onPress={markReturned} variant="primary" busy={busy} /> : <Button label="Undo return" onPress={undoReturn} variant="secondary" busy={busy} />}
+        {active ? <Button label="Edit loan" onPress={() => navigation.navigate('EditLoan', { loanId: currentLoan.id })} variant="secondary" disabled={busy} /> : <Button label="Undo return" onPress={undoReturn} variant="secondary" busy={busy} />}
         {active ? <Button label="Prepare a reminder" onPress={() => void shareReminder()} variant="secondary" disabled={busy} /> : null}
         {active && isMineToLend ? <Button label="Show QR copy" onPress={() => navigation.navigate('LoanQR', { loanId: currentLoan.id })} variant="quiet" disabled={busy} /> : null}
         <Button label="Delete loan record" onPress={deleteLoan} variant="quiet" disabled={busy} />
       </View>
 
-      <Text style={styles.localNote}>Loan changes affect this phone only. A share sheet lets you choose whether to send the prepared message.</Text>
+      <Text style={styles.localNote}>Loan changes affect this phone only.</Text>
     </Screen>
   );
 }
@@ -154,6 +180,8 @@ const styles = StyleSheet.create({
   role: { color: colors.muted, fontSize: 12, fontWeight: '800' },
   summaryTitle: { color: colors.ink, fontSize: 22, fontWeight: '800', marginBottom: 12 },
   detailLine: { color: colors.muted, fontSize: 14, lineHeight: 22 },
+  notes: { color: colors.ink, flex: 1, fontSize: 15, lineHeight: 22 },
+  returnDetails: { alignItems: 'flex-start', flexDirection: 'row', gap: 12, marginBottom: 14 },
   actions: { gap: 9 },
   localNote: { color: colors.dim, fontSize: 12, lineHeight: 18, marginTop: 18, textAlign: 'center' },
 });

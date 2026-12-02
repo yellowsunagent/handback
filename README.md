@@ -22,12 +22,13 @@ A current Expo Go installation is not a verified distribution method for this SD
 ## Manual-first walkthrough
 
 1. Enter your display name on first launch.
-2. Tap **I lent a tool**, then **Add a new tool**. Name the tool and save it. The loan form reopens with that tool selected. You can also choose a tool already in your inventory.
-3. Select or add a borrower and tap **Save loan**. The loan is outstanding immediately, even if the borrower has no app.
-4. For **I borrowed a tool**, choose someone else’s tool or add it from the loan form. Select its owner when adding it. Saving the tool brings it back into the draft.
-5. Inspect outstanding loans. Correct a mistake, mark a loan returned, inspect history, and undo a return. A conflicting active loan prevents undo.
-6. Optionally show the lender’s QR code. The borrower can scan it and tap **Save a copy**. If they already entered this loan, they can tap **I already recorded this** and choose their outstanding entry using the owner, notes, and dates. Future scans of that code open the same record, including any local edits or return.
-7. In Settings, export a backup through the share sheet. Choose a destination such as Files. Restore validates and previews a chosen backup, offers export of current data, then requires explicit replacement confirmation.
+2. Under **I lent**, tap **Lend a tool**. Choose one from your inventory or tap **Add a new tool**. You can add a photo or notes to help identify what needs to come back. Saving the tool returns you to the loan form with that tool selected.
+3. Select or add a borrower, optionally enter a due date, and tap **Save loan**. The loan is outstanding immediately, even if the borrower has no app.
+4. Under **I borrowed**, tap **Borrow a tool**. Choose someone else’s tool or add one and select its owner. Tap **Save loan** to record the borrow.
+5. Return home. **I lent** and **I borrowed** each show a total count and up to two outstanding loans above the inventory. Each row names the tool and the other person. The earliest overdue date comes first, followed by the remaining due dates in order, then loans without a due date. Tap **All outstanding loans** to see every row.
+6. Open a row to see that loan. **Edit loan** lets you correct it. For an outstanding loan you lent, **Show QR copy** lets the borrower use **Scan QR** and **Save a copy** on their phone. If they already entered the loan, they can tap **I already recorded this** and choose their outstanding entry using the owner, notes, and dates. Future scans open the same record, including any local edits or return.
+7. When the tool comes back, check the photo or notes under **Return details** if available. Tap **Mark returned** and confirm. From home, **History** lists completed loans by return date, newest first. Open an entry and tap **Undo return** if you marked it by mistake. Another active loan for the tool prevents undo.
+8. In Settings, export a backup through the share sheet. Choose a destination such as Files. Restore validates and previews a chosen backup, offers export of current data, then requires explicit replacement confirmation.
 
 People with the same name remain distinct. Use their distinguishing notes to tell them apart. Changing your name does not change identity. Archiving hides records from future selection while retaining readable history. The app never imports contacts.
 

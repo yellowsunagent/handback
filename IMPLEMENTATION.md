@@ -80,3 +80,17 @@ Saving a tool from a lend or borrow draft returns its ID to the same loan form. 
 The scan review offers **I already recorded this** when an outstanding borrowed entry is eligible. The borrower chooses the specific record. An optional `qrSource` on that loan stores the lender’s loan, tool, and owner IDs. Repeat scans resolve to the local loan after edits, return, or backup restore. Existing v2 snapshots and the public QR format remain compatible.
 
 All 35 project tests, TypeScript, and the native configuration check passed. A separate screen test fed an encoded lender QR into the camera callback, selected between two same-name records, and reopened the chosen loan after a return. Live camera acquisition between two iPhones remains a pilot check.
+
+## 2026-12-01 outstanding loans and returns
+
+The home screen groups outstanding loans under **I lent** and **I borrowed** before the tool inventory. Each group displays its full count, previews up to two records, and offers the corresponding **Lend a tool** or **Borrow a tool** action. **All outstanding loans**, **History**, and **Scan QR** are accessible above the inventory.
+
+Home and Loans share the same list rows and ordering. A row identifies the tool and the borrower or lender and opens the loan by its local ID. Outstanding loans sort by earliest due date, with undated loans last. History shows the return date and sorts the most recent returns first.
+
+An outstanding loan has a return card with **Mark returned** and the tool’s saved photo or notes when available. Confirming the return records the local calendar day, moves the loan to history, and reconciles its reminder. The completed loan shows the return date and offers **Undo return**.
+
+The shared screen layouts now respect the system’s left and right safe-area insets. The folded iPhone Duo uses the right inset for its vertical status bar, which had covered the home screen’s Settings and Lend a tool actions.
+
+All 36 project tests, TypeScript and the native configuration check passed. The loan-list test covers due-date ordering in both roles, each tool’s borrower or lender, and return-date ordering in history. A separate screen check exercised overdue, on-time and undated loans, duplicate names, empty groups, and all combinations of saved photo and notes.
+
+On the folded iPhone Duo simulator, two UI tests passed on Release build 6. One opened the drill from **I lent**, detected the saved photo, confirmed the return, read its date in **History**, and undid it. The home counts returned to two lent and one borrowed. The complete stored loan data and photo bytes matched the pre-update snapshot. The other test tapped **Settings** and **Lend a tool** from home and verified both destinations opened.
