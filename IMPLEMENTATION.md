@@ -94,3 +94,7 @@ The shared screen layouts now respect the system’s left and right safe-area in
 All 36 project tests, TypeScript and the native configuration check passed. The loan-list test covers due-date ordering in both roles, each tool’s borrower or lender, and return-date ordering in history. A separate screen check exercised overdue, on-time and undated loans, duplicate names, empty groups, and all combinations of saved photo and notes.
 
 On the folded iPhone Duo simulator, two UI tests passed on Release build 6. One opened the drill from **I lent**, detected the saved photo, confirmed the return, read its date in **History**, and undid it. The home counts returned to two lent and one borrowed. The complete stored loan data and photo bytes matched the pre-update snapshot. The other test tapped **Settings** and **Lend a tool** from home and verified both destinations opened.
+
+## 2026-12-01 friends pilot preparation
+
+Jason chose to prepare the [friends pilot kit](README.md#running-the-30-day-friends-pilot) for a future start. Xcode listed only simulators on the Mac mini. Physical-iPhone verification and a distribution route for the full 30 days are still open. The pilot start date and real-world results are unrecorded. The three simulator loans above are test fixtures and contribute nothing to the pilot counts.

@@ -51,3 +51,21 @@ Optional local reminders are scheduled at 9 a.m. on the due day. If that time ha
 See [PRD.md](PRD.md) for the acceptance criteria and [IMPLEMENTATION.md](IMPLEMENTATION.md) for the implementation record and actual check results. Automated tests exercise public state, persistence, transfer, date, reminder, and backup boundaries. They do not establish successful native device behavior.
 
 Before the real-data pilot, complete every physical-iPhone scenario in PRD section 10, including two-device QR, denied permissions, restart/update preservation, share cancellation, and photo backup restoration. The 30-day friends pilot and public release preparation remain separate milestones. Collect pilot counts and feedback manually; there is no analytics service.
+
+## Running the 30-day friends pilot
+
+Use a private working copy of the [Excel pilot scorecard](<docs/pilot/HandBack Pilot Scorecard.xlsx>). Keep the template blank. If you save a working copy inside this checkout, use `outputs/local/friends-pilot/`, which Git ignores. Use participant codes such as `P01` and handoff codes such as `H01`. The scorecard only needs codes and short observations. Names, contacts, photos and phone backups can stay with their owners.
+
+**Kickoff.** Once the [physical-iPhone checks](PRD.md#10-verification-plan) pass and friends have an install that can receive updates throughout the pilot, record the actual start date. Day 30 is 29 calendar days later. Jason can use this invitation when the build is ready.
+
+> I’m trying HandBack with friends for 30 days. The next time you actually lend or borrow a tool, try recording it. Only one of you needs the app. I’d like to check in briefly about what you recorded and anything you skipped. Want to try it?
+
+**At each check-in.** A short check-in after the first week, around the midpoint and on day 30 is a practical starting cadence. Include people who have logged nothing.
+
+1. Ask which real handoffs they saved since the last check-in. Count exchanges that took place during the pilot and credit the people who saved them during those 30 days. Use one code for the same physical loan across both phones. A lender and borrower who each save it are two recorders and one handoff. A rescan, edit, return or undo adds no handoff. Lending the same tool again after its return is a new handoff. Set an uncertain match aside until you can resolve it.
+2. Before offering a hint, ask **“Using HandBack, which of your tools are still out, and who has them? Which borrowed tools do you still need to return?”** Let the tester navigate. Compare the answer with what they know is actually outstanding. An accurate “none” counts. Record where they needed help or where an unlogged loan made the app’s answer incomplete. If you didn’t observe a task, leave it unassessed.
+3. Ask **“What was the last tool you lent or borrowed that you didn’t put in HandBack, and why?”** Capture the reason in their words. Distinguish having no occasion to exchange tools from choosing to skip an actual handoff.
+
+**On day 30.** Compare the counts with the [agreed targets](PRD.md#3-success-criteria) of five people recording, ten distinct handoffs and three people recording a second distinct loan. For comprehension, the scorecard uses each tester’s first assessed answer in each direction and shows how many testers were assessed. Later attempts stay in the check-in log.
+
+Use one observed example to choose the next step. If people repeatedly start and abandon entry, retest the step where they stopped. If people can log a loan but lose track of returns, retest finding and returning a tool. If few real exchanges took place, record that limitation before choosing a feature. Record the decision, its evidence, and what would show an improvement.
