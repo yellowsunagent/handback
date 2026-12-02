@@ -60,3 +60,15 @@ Independent spec review found three source issues: completed loans could generat
 Review closeout: standards 3 findings resolved; spec 3 findings resolved. Each reviewer rechecked the corresponding fixes and reported no residual source issue in those changes. Device and release gates above remain open.
 
 2026-10-05 skills setup: Commit `4c62ff3` added root `AGENTS.md` to version control and created the engineering skills configuration under `docs/agents/`.
+
+## 2026-12-01 native simulator build
+
+Built HandBack for the iOS 27.2 iPhone Duo simulator with Xcode 27.2 and CocoaPods 1.17.0. Xcode initially rejected the deployment targets of the AsyncStorage and RNSVG resource bundles. `app/simulator.xcconfig` applies the app’s existing iOS 15.1 minimum to simulator builds. Xcode reported 15.1 for both resource targets.
+
+The first Release build quit on launch because UIKit requires apps linked against the iOS 27 SDK to use the scene lifecycle. The `withWindowScene` Expo config plugin registers a single window scene and starts React Native in its window. Build 2 opened the welcome screen and initialized local storage on a fresh simulator profile.
+
+On build 2, selected a striped test image from iOS Photos and saved an outstanding loan of **Upgrade Test Drill** from **Test Owner** to **Test Neighbor**. Installed build 3 directly over build 2 with `simctl install` and relaunched. Both were arm64 Release builds of `com.jasoncjordan.handback` version `1.0.0`, with identical embedded JavaScript. The update changed the native build number and gave the app a new data-container path.
+
+Read `handback.state.v2` and the photo referenced by the tool from the installed app’s data container before and after the update. The full serialized state matched byte for byte, including the loan, tool, owner and borrower IDs. The app-relative photo path resolved in the new container, and the 3,378-byte PNG retained SHA-256 `76f64f0c304b9f43e724a7b1b50d0881f3801137b5068d4969c266d13b60acf1`. This exercise covers simulator update persistence with the current v2 schema. Physical-device testing and future schema migrations remain separate checks.
+
+The post-update XCTest detected the three fixture colors on the tool detail screen, opened the active loan, and verified the outstanding status and both names. A separate tap on the top-right Edit action opened Control Center on the folded iPhone Duo simulator. Check the header’s safe-area layout on that display before a device pilot.

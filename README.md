@@ -15,7 +15,9 @@ npm start
 
 Use Node 22.18+ (or Node 24+) for the built-in TypeScript test runner. The app uses Expo SDK 54 and React Native 0.81. The native minimum is iOS 15.1. Check on physical iPhones before relying on real data.
 
-Use an iOS native development build with the declared modules. `npm run ios` requires full Xcode, its simulator tools, and the usual local signing configuration for a physical device. A current Expo Go installation is not a verified distribution method for this SDK and dependency set. No hosted build, paid developer account, external upload, TestFlight distribution, or App Store publication has been performed or authorized by this implementation.
+To compile and install the native app on an iPhone simulator, install full Xcode, a compatible iOS simulator runtime, and CocoaPods. From `app/`, run `npm run ios -- --device` and select the simulator. If the Mac uses Command Line Tools as its default developer directory, prefix the command with `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`. For a standalone build with bundled JavaScript, add `--configuration Release`. The `ios` script sets the app’s iOS 15.1 minimum for simulator builds so Xcode 27 can also compile the AsyncStorage and SVG resource bundles. Physical iPhones require local signing.
+
+A current Expo Go installation is not a verified distribution method for this SDK and dependency set. No hosted build, paid developer account, external upload, TestFlight distribution, or App Store publication has been performed or authorized by this implementation.
 
 ## Manual-first walkthrough
 
