@@ -1,0 +1,2 @@
+// Xcode 27 rejects the older minimums in the AsyncStorage and RNSVG resource bundles.
+IPHONEOS_DEPLOYMENT_TARGET[sdk=iphonesimulator*] = 15.1

@@ -60,3 +60,41 @@ Independent spec review found three source issues: completed loans could generat
 Review closeout: standards 3 findings resolved; spec 3 findings resolved. Each reviewer rechecked the corresponding fixes and reported no residual source issue in those changes. Device and release gates above remain open.
 
 2026-10-05 skills setup: Commit `4c62ff3` added root `AGENTS.md` to version control and created the engineering skills configuration under `docs/agents/`.
+
+## 2026-12-01 native simulator build
+
+Built HandBack for the iOS 27.2 iPhone Duo simulator with Xcode 27.2 and CocoaPods 1.17.0. Xcode initially rejected the deployment targets of the AsyncStorage and RNSVG resource bundles. `app/simulator.xcconfig` applies the app’s existing iOS 15.1 minimum to simulator builds. Xcode reported 15.1 for both resource targets.
+
+The first Release build quit on launch because UIKit requires apps linked against the iOS 27 SDK to use the scene lifecycle. The `withWindowScene` Expo config plugin registers a single window scene and starts React Native in its window. Build 2 opened the welcome screen and initialized local storage on a fresh simulator profile.
+
+On build 2, selected a striped test image from iOS Photos and saved an outstanding loan of **Upgrade Test Drill** from **Test Owner** to **Test Neighbor**. Installed build 3 directly over build 2 with `simctl install` and relaunched. Both were arm64 Release builds of `com.jasoncjordan.handback` version `1.0.0`, with identical embedded JavaScript. The update changed the native build number and gave the app a new data-container path.
+
+Read `handback.state.v2` and the photo referenced by the tool from the installed app’s data container before and after the update. The full serialized state matched byte for byte, including the loan, tool, owner and borrower IDs. The app-relative photo path resolved in the new container, and the 3,378-byte PNG retained SHA-256 `76f64f0c304b9f43e724a7b1b50d0881f3801137b5068d4969c266d13b60acf1`. This exercise covers simulator update persistence with the current v2 schema. Physical-device testing and future schema migrations remain separate checks.
+
+The post-update XCTest detected the three fixture colors on the tool detail screen, opened the active loan, and verified the outstanding status and both names. A separate tap on the top-right Edit action opened Control Center on the folded iPhone Duo simulator. Check the header’s safe-area layout on that display before a device pilot.
+
+## 2026-12-01 one-pass loan entry and QR review
+
+Saving a tool from a lend or borrow draft returns its ID to the same loan form. That form keeps its borrower, due date, and reminder. On the iPhone Duo simulator, the lending form selected the new socket set and the borrowing form selected the new level with its owner. The initial XCTest typing step stopped after the first character, so both entries were completed through the simulator UI. A second XCTest reopened both outstanding loans in the final Release build and verified their lending and borrowing roles.
+
+The scan review offers **I already recorded this** when an outstanding borrowed entry is eligible. The borrower chooses the specific record. An optional `qrSource` on that loan stores the lender’s loan, tool, and owner IDs. Repeat scans resolve to the local loan after edits, return, or backup restore. Existing v2 snapshots and the public QR format remain compatible.
+
+All 35 project tests, TypeScript, and the native configuration check passed. A separate screen test fed an encoded lender QR into the camera callback, selected between two same-name records, and reopened the chosen loan after a return. Live camera acquisition between two iPhones remains a pilot check.
+
+## 2026-12-01 outstanding loans and returns
+
+The home screen groups outstanding loans under **I lent** and **I borrowed** before the tool inventory. Each group displays its full count, previews up to two records, and offers the corresponding **Lend a tool** or **Borrow a tool** action. **All outstanding loans**, **History**, and **Scan QR** are accessible above the inventory.
+
+Home and Loans share the same list rows and ordering. A row identifies the tool and the borrower or lender and opens the loan by its local ID. Outstanding loans sort by earliest due date, with undated loans last. History shows the return date and sorts the most recent returns first.
+
+An outstanding loan has a return card with **Mark returned** and the tool’s saved photo or notes when available. Confirming the return records the local calendar day, moves the loan to history, and reconciles its reminder. The completed loan shows the return date and offers **Undo return**.
+
+The shared screen layouts now respect the system’s left and right safe-area insets. The folded iPhone Duo uses the right inset for its vertical status bar, which had covered the home screen’s Settings and Lend a tool actions.
+
+All 36 project tests, TypeScript and the native configuration check passed. The loan-list test covers due-date ordering in both roles, each tool’s borrower or lender, and return-date ordering in history. A separate screen check exercised overdue, on-time and undated loans, duplicate names, empty groups, and all combinations of saved photo and notes.
+
+On the folded iPhone Duo simulator, two UI tests passed on Release build 6. One opened the drill from **I lent**, detected the saved photo, confirmed the return, read its date in **History**, and undid it. The home counts returned to two lent and one borrowed. The complete stored loan data and photo bytes matched the pre-update snapshot. The other test tapped **Settings** and **Lend a tool** from home and verified both destinations opened.
+
+## 2026-12-01 friends pilot preparation
+
+Jason chose to prepare the [friends pilot kit](README.md#running-the-30-day-friends-pilot) for a future start. Xcode listed only simulators on the Mac mini. Physical-iPhone verification and a distribution route for the full 30 days are still open. The pilot start date and real-world results are unrecorded. The three simulator loans above are test fixtures and contribute nothing to the pilot counts.

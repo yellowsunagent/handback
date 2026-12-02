@@ -1,1 +1,4 @@
 .DS_Store
+
+# Local working copies may contain friends’ pilot observations.
+/outputs/*/friends-pilot/

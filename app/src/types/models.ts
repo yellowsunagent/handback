@@ -25,6 +25,7 @@ export type Loan = {
   dueOn?: string;
   reminder: boolean;
   returnedOn?: string;
+  qrSource?: { loanId: string; toolId: string; ownerId: string };
 };
 
 export type AppState = {

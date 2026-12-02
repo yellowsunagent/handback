@@ -34,10 +34,10 @@ export function Screen({
   style?: StyleProp<ViewStyle>;
 }) {
   if (!scroll) {
-    return <SafeAreaView style={[common.screen, style]} edges={['top', 'bottom']}>{children}</SafeAreaView>;
+    return <SafeAreaView style={[common.screen, style]}>{children}</SafeAreaView>;
   }
   return (
-    <SafeAreaView style={[common.screen, style]} edges={['top', 'bottom']}>
+    <SafeAreaView style={[common.screen, style]}>
       <ScrollView style={common.flex} contentContainerStyle={common.content} keyboardShouldPersistTaps="handled">
         {children}
       </ScrollView>
@@ -47,7 +47,7 @@ export function Screen({
 
 export function KeyboardScreen({ children }: { children: React.ReactNode }) {
   return (
-    <SafeAreaView style={common.screen} edges={['top', 'bottom']}>
+    <SafeAreaView style={common.screen}>
       <KeyboardAvoidingView style={common.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={8}>
         <ScrollView contentContainerStyle={common.content} keyboardShouldPersistTaps="handled">
           {children}

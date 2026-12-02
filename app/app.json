@@ -29,6 +29,7 @@
     },
     "plugins": [
       "./plugins/withLocalNotifications",
+      "./plugins/withWindowScene",
       [
         "expo-camera",
         {

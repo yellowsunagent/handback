@@ -1,5 +1,5 @@
 import { validateIdentifier, validateState } from './state.ts';
-import type { AppState, Person, Tool } from '../types/models';
+import type { AppState, Loan, Person, Tool } from '../types/models';
 import { isCalendarDay } from './dates.ts';
 
 const QR_VERSION = 2 as const;
@@ -113,22 +113,57 @@ export function encodeLoanQR(state: AppState, loanId: string): string {
   return raw;
 }
 
+function loanClaimingQR(state: AppState, loanId: string): Loan | undefined {
+  return state.loans.find((loan) => loan.id === loanId)
+    ?? state.loans.find((loan) => loan.qrSource?.loanId === loanId);
+}
+
+/** Resolve direct and explicitly linked copies, including returned loans. */
+export function findLoanForQR(state: AppState, payload: LoanPayload): Loan | undefined {
+  const loan = loanClaimingQR(state, payload.loanId);
+  if (!loan) return undefined;
+  const identity = loan.qrSource?.loanId === payload.loanId ? loan.qrSource : loan;
+  return identity.ownerId === payload.ownerId && identity.toolId === payload.toolId ? loan : undefined;
+}
+
+function localQRRecords(state: AppState, payload: LoanPayload) {
+  const toolId = state.loans.find((loan) => loan.qrSource?.toolId === payload.toolId)?.toolId ?? payload.toolId;
+  const ownerId = state.loans.find((loan) => loan.qrSource?.ownerId === payload.ownerId)?.ownerId ?? payload.ownerId;
+  return {
+    tool: state.tools.find((item) => item.id === toolId),
+    owner: state.people.find((person) => person.id === ownerId),
+  };
+}
+
+/** Known IDs constrain the choice. Names, dates and notes remain local facts. */
+export function linkableLoansForQR(state: AppState, payload: LoanPayload): Loan[] {
+  if (payload.ownerId === state.profileId || loanClaimingQR(state, payload.loanId)) return [];
+  const { tool, owner } = localQRRecords(state, payload);
+  if (tool && tool.ownerId !== (owner?.id ?? payload.ownerId)) return [];
+  return state.loans.filter((loan) =>
+    loan.borrowerId === state.profileId && !loan.returnedOn && !loan.qrSource
+    && (!tool || loan.toolId === tool.id)
+    && (!owner || loan.ownerId === owner.id)
+  );
+}
+
 /**
  * Save a copy of a loan on another standalone device. This function never
  * mutates its input and returns the original state for a matching loan ID,
  * preserving local edits such as a recorded return.
  */
-export function importLoanQR(state: AppState, payload: LoanPayload): AppState {
+export function importLoanQR(state: AppState, payload: LoanPayload, existingLoanId?: string): AppState {
   const checked = validateState(state);
   const parsed = parseLoanQR(JSON.stringify(payload));
 
-  const localOwner = checked.people.find((person) => person.id === parsed.ownerId);
-  const localTool = checked.tools.find((tool) => tool.id === parsed.toolId);
-  const localLoan = checked.loans.find((loan) => loan.id === parsed.loanId);
+  const localLoan = loanClaimingQR(checked, parsed.loanId);
 
   if (localLoan) {
-    if (localLoan.toolId !== parsed.toolId || localLoan.ownerId !== parsed.ownerId) {
+    if (!findLoanForQR(checked, parsed)) {
       throw new Error('QR loan conflicts with the existing loan ID');
+    }
+    if (existingLoanId !== undefined && existingLoanId !== localLoan.id) {
+      throw new Error('This QR code already belongs to another local loan.');
     }
     return checked;
   }
@@ -137,12 +172,23 @@ export function importLoanQR(state: AppState, payload: LoanPayload): AppState {
     throw new Error('The owner cannot save their own QR as a borrower copy');
   }
 
-  if (localTool && localTool.ownerId !== parsed.ownerId) throw new Error('QR tool owner conflicts with local tool');
+  const { tool: localTool, owner: localOwner } = localQRRecords(checked, parsed);
+  const ownerId = localOwner?.id ?? parsed.ownerId;
+  if (localTool && localTool.ownerId !== ownerId) throw new Error('QR tool owner conflicts with local tool');
 
-  const activeForTool = checked.loans.find(
-    (loan) => loan.toolId === parsed.toolId && loan.returnedOn === undefined,
-  );
+  const qrSource = { loanId: parsed.loanId, toolId: parsed.toolId, ownerId: parsed.ownerId };
+  if (existingLoanId !== undefined) {
+    const selected = linkableLoansForQR(checked, parsed).find((loan) => loan.id === existingLoanId);
+    if (!selected) throw new Error('This loan is no longer available to link to this QR code.');
+    return validateState({
+      ...checked,
+      loans: checked.loans.map((loan) => loan.id === selected.id ? { ...loan, qrSource } : loan),
+    });
+  }
+
+  const activeForTool = checked.loans.find((loan) => loan.toolId === localTool?.id && !loan.returnedOn);
   if (activeForTool) throw new Error('This tool already has an active loan');
+  if (localOwner?.archived) throw new Error('This owner is archived. Restore them in People to save a new loan.');
 
   // A local profile is the borrower on this phone. The foreign borrower ID in
   // the payload is informational and is never used to merge people across
@@ -155,7 +201,7 @@ export function importLoanQR(state: AppState, payload: LoanPayload): AppState {
     tools.push({
       id: parsed.toolId,
       name: parsed.toolName,
-      ownerId: parsed.ownerId,
+      ownerId,
       createdAt: `${parsed.startedOn}T00:00:00.000Z`,
     });
   }
@@ -168,12 +214,13 @@ export function importLoanQR(state: AppState, payload: LoanPayload): AppState {
       ...checked.loans,
       {
         id: parsed.loanId,
-        toolId: parsed.toolId,
-        ownerId: parsed.ownerId,
+        toolId: localTool?.id ?? parsed.toolId,
+        ownerId,
         borrowerId: checked.profileId,
         startedOn: parsed.startedOn,
         ...(parsed.dueOn === undefined ? {} : { dueOn: parsed.dueOn }),
         reminder: false,
+        qrSource,
       },
     ],
   });
