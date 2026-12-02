@@ -72,3 +72,11 @@ On build 2, selected a striped test image from iOS Photos and saved an outstandi
 Read `handback.state.v2` and the photo referenced by the tool from the installed app’s data container before and after the update. The full serialized state matched byte for byte, including the loan, tool, owner and borrower IDs. The app-relative photo path resolved in the new container, and the 3,378-byte PNG retained SHA-256 `76f64f0c304b9f43e724a7b1b50d0881f3801137b5068d4969c266d13b60acf1`. This exercise covers simulator update persistence with the current v2 schema. Physical-device testing and future schema migrations remain separate checks.
 
 The post-update XCTest detected the three fixture colors on the tool detail screen, opened the active loan, and verified the outstanding status and both names. A separate tap on the top-right Edit action opened Control Center on the folded iPhone Duo simulator. Check the header’s safe-area layout on that display before a device pilot.
+
+## 2026-12-01 one-pass loan entry and QR review
+
+Saving a tool from a lend or borrow draft returns its ID to the same loan form. That form keeps its borrower, due date, and reminder. On the iPhone Duo simulator, the lending form selected the new socket set and the borrowing form selected the new level with its owner. The initial XCTest typing step stopped after the first character, so both entries were completed through the simulator UI. A second XCTest reopened both outstanding loans in the final Release build and verified their lending and borrowing roles.
+
+The scan review offers **I already recorded this** when an outstanding borrowed entry is eligible. The borrower chooses the specific record. An optional `qrSource` on that loan stores the lender’s loan, tool, and owner IDs. Repeat scans resolve to the local loan after edits, return, or backup restore. Existing v2 snapshots and the public QR format remain compatible.
+
+All 35 project tests, TypeScript, and the native configuration check passed. A separate screen test fed an encoded lender QR into the camera callback, selected between two same-name records, and reopened the chosen loan after a return. Live camera acquisition between two iPhones remains a pilot check.

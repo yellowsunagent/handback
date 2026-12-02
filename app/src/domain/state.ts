@@ -145,6 +145,14 @@ function normalizeLoan(value: unknown, label = 'loan'): Loan {
   if (has(source, 'returnedOn') && source.returnedOn !== undefined) {
     loan.returnedOn = calendarDay(source.returnedOn, `${label}.returnedOn`);
   }
+  if (source.qrSource !== undefined) {
+    const qr = record(source.qrSource, `${label}.qrSource`);
+    loan.qrSource = {
+      loanId: identifier(qr.loanId, `${label}.qrSource.loanId`),
+      toolId: identifier(qr.toolId, `${label}.qrSource.toolId`),
+      ownerId: identifier(qr.ownerId, `${label}.qrSource.ownerId`),
+    };
+  }
   if (loan.dueOn !== undefined && loan.dueOn < loan.startedOn) {
     throw new StateError(`${label}.dueOn cannot be before startedOn`);
   }
@@ -160,6 +168,14 @@ function ensureUnique(items: Array<{ id: string }>, label: string): void {
     if (seen.has(item.id)) throw new StateError(`duplicate ${label} id: ${item.id}`);
     seen.add(item.id);
   }
+}
+
+function registerQRIdentity(ids: Map<string, string>, remoteId: string, localId: string, kind: string) {
+  const existing = ids.get(remoteId);
+  if (existing !== undefined && existing !== localId) {
+    throw new StateError(`QR ${kind} ID ${remoteId} identifies conflicting local records`);
+  }
+  ids.set(remoteId, localId);
 }
 
 /**
@@ -199,11 +215,22 @@ export function validateState(value: unknown): AppState {
   if (profile?.archived) throw new StateError('the profile person cannot be archived');
 
   const activeToolIds = new Set<string>();
+  const qrLoanIds = new Map(loans.map((loan) => [loan.id, loan.id]));
+  const qrToolIds = new Map(tools.map((tool) => [tool.id, tool.id]));
+  const qrOwnerIds = new Map(people.map((person) => [person.id, person.id]));
   for (const tool of tools) {
     if (!peopleById.has(tool.ownerId)) throw new StateError(`tool ${tool.id} references a missing owner`);
   }
 
   for (const loan of loans) {
+    if (loan.qrSource) {
+      if (loan.borrowerId !== profileId || loan.qrSource.ownerId === profileId) {
+        throw new StateError('A QR link must belong to a borrowed loan on this phone');
+      }
+      registerQRIdentity(qrLoanIds, loan.qrSource.loanId, loan.id, 'loan');
+      registerQRIdentity(qrToolIds, loan.qrSource.toolId, loan.toolId, 'tool');
+      registerQRIdentity(qrOwnerIds, loan.qrSource.ownerId, loan.ownerId, 'owner');
+    }
     const tool = toolsById.get(loan.toolId);
     if (!tool) throw new StateError(`loan ${loan.id} references a missing tool`);
     if (!peopleById.has(loan.ownerId)) throw new StateError(`loan ${loan.id} references a missing owner`);
@@ -351,6 +378,7 @@ export function applyCommand(state: AppState, command: Command): AppState {
         if (existing.toolId !== loan.toolId || existing.ownerId !== loan.ownerId) {
           throw new StateError(`loan ${loan.id} identity cannot change`);
         }
+        if (existing.qrSource) loan.qrSource = existing.qrSource;
         if (
           existing.returnedOn !== undefined &&
           loan.returnedOn !== undefined &&

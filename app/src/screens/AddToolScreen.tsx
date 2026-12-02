@@ -14,8 +14,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'AddTool'>;
 
 export function AddToolScreen({ route, navigation }: Props) {
   const { state, refresh, commit } = useApp();
-  const params = route.params ?? {};
-  const toolId = params.toolId;
+  const { toolId, loanMode } = route.params ?? {};
   const existing = state?.tools.find((tool) => tool.id === toolId);
   const [name, setName] = React.useState('');
   const [ownerId, setOwnerId] = React.useState('');
@@ -39,10 +38,10 @@ export function AddToolScreen({ route, navigation }: Props) {
     initializedFor.current = formKey;
     const tool = state.tools.find((item) => item.id === toolId);
     setName(tool?.name ?? '');
-    setOwnerId(tool?.ownerId ?? params.ownerId ?? (params.borrowed ? '' : state.profileId));
+    setOwnerId(tool?.ownerId ?? (loanMode === 'borrow' ? '' : state.profileId));
     setNotes(tool?.notes ?? '');
     setPhotoUri(tool?.photoUri);
-  }, [state, toolId, params.ownerId, params.borrowed]);
+  }, [state, toolId, loanMode]);
 
   if (!state) return null;
   const activeLoan = state.loans.find((loan) => loan.toolId === toolId && !loan.returnedOn);
@@ -64,7 +63,7 @@ export function AddToolScreen({ route, navigation }: Props) {
   async function onSave() {
     const cleaned = name.trim();
     if (!cleaned || !ownerId || lock.current) return;
-    if (params.borrowed && ownerId === state!.profileId) {
+    if (loanMode === 'borrow' && ownerId === state!.profileId) {
       Alert.alert('Choose the owner', 'A borrowed tool must belong to someone else.');
       return;
     }
@@ -81,7 +80,12 @@ export function AddToolScreen({ route, navigation }: Props) {
         createdAt: existing?.createdAt ?? new Date().toISOString(),
       };
       await commit({ type: 'tool', tool });
-      navigation.goBack();
+      if (!navigation.isFocused()) return;
+      if (loanMode && !editing) {
+        navigation.popTo('StartLoan', { mode: loanMode, toolId: tool.id });
+      } else {
+        navigation.goBack();
+      }
     } catch (error) {
       Alert.alert('Could not save tool', error instanceof Error ? error.message : 'Please try again.');
     } finally {
@@ -127,7 +131,11 @@ export function AddToolScreen({ route, navigation }: Props) {
       </View>
 
       <Field label="Tool name" value={name} onChangeText={setName} placeholder="e.g. 18V drill" autoFocus={!editing} maxLength={80} />
-      <PersonPicker label="Owner" excludeIds={params.borrowed ? [state.profileId] : []} people={state.people} value={ownerId} onChange={setOwnerId} placeholder="Choose the owner" />
+      {loanMode === 'lend' && !editing ? (
+        <Text style={styles.fixedOwner}>Owned by you</Text>
+      ) : (
+        <PersonPicker label="Owner" excludeIds={loanMode === 'borrow' ? [state.profileId] : []} people={state.people} value={ownerId} onChange={setOwnerId} placeholder="Choose the owner" />
+      )}
       <Field label="Notes (optional)" value={notes} onChangeText={setNotes} placeholder="Brand, model, battery and charger details" multiline maxLength={500} />
 
       <Button label={editing ? 'Save changes' : 'Save tool'} onPress={() => void onSave()} variant="primary" busy={saving} disabled={!name.trim() || !ownerId} />
@@ -137,6 +145,7 @@ export function AddToolScreen({ route, navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
+  fixedOwner: { ...common.label, marginBottom: 17 },
   photoRow: { alignItems: 'center', flexDirection: 'row', marginBottom: 24 },
   photoCopy: { flex: 1, marginLeft: 14 },
   photoTitle: { color: colors.ink, fontSize: 16, fontWeight: '800', marginBottom: 4 },

@@ -15,8 +15,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'StartLoan'>;
 
 export function StartLoanScreen({ route, navigation }: Props) {
   const { state, refresh, commit } = useApp();
-  const { mode, toolId } = route.params;
-  const [selectedToolId, setSelectedToolId] = React.useState(toolId);
+  const { mode, toolId: selectedToolId } = route.params;
   const [otherPersonId, setOtherPersonId] = React.useState<string>();
   const [dueOn, setDueOn] = React.useState('');
   const [reminder, setReminder] = React.useState(false);
@@ -30,12 +29,6 @@ export function StartLoanScreen({ route, navigation }: Props) {
       void refresh().catch(() => undefined);
     }, [refresh]),
   );
-
-  React.useEffect(() => {
-    if (!state) return;
-    const tool = state.tools.find((item) => item.id === selectedToolId);
-    if (mode === 'borrow' && tool) setOtherPersonId(tool.ownerId);
-  }, [state, mode, selectedToolId]);
 
   if (!state) return null;
   const currentState = state;
@@ -52,8 +45,7 @@ export function StartLoanScreen({ route, navigation }: Props) {
   const personOptions = currentState.people.filter((person) => !person.archived || person.id === otherPersonId);
 
   function selectTool(tool: Tool) {
-    setSelectedToolId(tool.id);
-    if (mode === 'borrow') setOtherPersonId(tool.ownerId);
+    navigation.setParams({ toolId: tool.id });
     setShowTools(false);
   }
 
@@ -135,7 +127,7 @@ export function StartLoanScreen({ route, navigation }: Props) {
         <Text style={styles.chevron}>⌄</Text>
       </Pressable>
       {availableTools.length === 0 ? <Text style={styles.warningText}>{mode === 'lend' ? 'You have no available owned tools yet.' : 'Add a borrowed tool to your inventory first.'}</Text> : null}
-      <Button label="Add a new tool" onPress={() => navigation.navigate('AddTool', { borrowed: mode === 'borrow', ownerId: mode === 'lend' ? currentState.profileId : undefined })} variant="quiet" style={styles.addToolButton} />
+      <Button label="Add a new tool" onPress={() => navigation.navigate('AddTool', { loanMode: mode })} variant="quiet" style={styles.addToolButton} />
 
       {selectedTool ? (
         <Card style={styles.formCard}>

@@ -22,11 +22,11 @@ A current Expo Go installation is not a verified distribution method for this SD
 ## Manual-first walkthrough
 
 1. Enter your display name on first launch.
-2. Add a tool you own. Give it a name; notes and a photo are optional.
-3. Record “I lent this,” select or add a borrower, and save. It is outstanding immediately, even if the borrower has no app.
-4. Add someone else's tool and its owner, then record “I borrowed this.” It appears separately from your own tools.
+2. Tap **I lent a tool**, then **Add a new tool**. Name the tool and save it. The loan form reopens with that tool selected. You can also choose a tool already in your inventory.
+3. Select or add a borrower and tap **Save loan**. The loan is outstanding immediately, even if the borrower has no app.
+4. For **I borrowed a tool**, choose someone else’s tool or add it from the loan form. Select its owner when adding it. Saving the tool brings it back into the draft.
 5. Inspect outstanding loans. Correct a mistake, mark a loan returned, inspect history, and undo a return. A conflicting active loan prevents undo.
-6. Optionally show a saved owner-side loan's QR code. On another iPhone, scan, review, and save a copy. Scanning again opens the existing local record without overwriting changes.
+6. Optionally show the lender’s QR code. The borrower can scan it and tap **Save a copy**. If they already entered this loan, they can tap **I already recorded this** and choose their outstanding entry using the owner, notes, and dates. Future scans of that code open the same record, including any local edits or return.
 7. In Settings, export a backup through the share sheet. Choose a destination such as Files. Restore validates and previews a chosen backup, offers export of current data, then requires explicit replacement confirmation.
 
 People with the same name remain distinct. Use their distinguishing notes to tell them apart. Changing your name does not change identity. Archiving hides records from future selection while retaining readable history. The app never imports contacts.
